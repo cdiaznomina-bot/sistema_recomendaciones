@@ -1,0 +1,9 @@
+# Entorno virtual
+.venv/
+venv/
+
+# Archivo de Kaggle que pesa cerca de 190 MB (ver README)
+data/credits.csv
+
+# Jupyter y Python
+.ipynb_checkpoints/

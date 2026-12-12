@@ -1,90 +1,98 @@
-# 🎬 Sistema de Recomendación de Películas
+# Sistema de recomendación de películas
 
-Sistema de recomendación progresivo que cubre fundamentos, filtrado basado en contenido y técnicas de NLP, construido con un dataset de ~45,000 películas.
+Autor: Cesar X. Diaz
 
-## 📋 Contenido del Proyecto
+## ¿Qué hace?
 
-| Módulo | Archivo | Descripción |
-|--------|---------|-------------|
-| Utilidades | `utils.py` | Carga de datos, limpieza, funciones compartidas |
-| Fundamentos | `01_fundamentos.py` | Teoría de recsys, EDA, recomendador por popularidad (WR/IMDB) |
-| Content-Based | `02_content_based.py` | TF-IDF, metadata soup, similitud coseno, filtros avanzados |
-| NLP | `03_nlp_tecnicas.py` | Tokenización, stemming, lematización, BoW vs TF-IDF, wordclouds |
+El notebook [`recomendador_peliculas.ipynb`](./recomendador_peliculas.ipynb) construye tres recomendadores con "The Movies Dataset" (45,466 películas):
 
-## 📂 Estructura
+| Sección | Recomendador | Cómo funciona |
+|---|---|---|
+| A | Simple | Ordena las películas con la media ponderada de IMDB, que combina la calificación con el número de votos. Es el mismo para todos. |
+| B | Basado en contenido (sinopsis) | Convierte las sinopsis a números con TF-IDF y busca las más parecidas con la similitud del coseno. |
+| C | Mejorado (metadatos) | Arma una "sopa" de palabras con palabras clave y géneros (y reparto y director si está `credits.csv`) y compara con `CountVectorizer` y similitud del coseno. |
 
-```
-sistema_recomendaciones/
-├── data/
-│   ├── movies_metadata.csv   # ~45K películas (título, sinopsis, géneros, ratings...)
-│   └── keywords.csv          # ~46K entradas de keywords por película
-├── output/                   # Gráficas y visualizaciones generadas
-├── utils.py                  # Funciones utilitarias compartidas
-├── 01_fundamentos.py         # Módulo 1: Fundamentos
-├── 02_content_based.py       # Módulo 2: Content-Based Filtering
-├── 03_nlp_tecnicas.py        # Módulo 3: Técnicas de NLP
-├── requirements.txt          # Dependencias
-└── README.md                 # Este archivo
-```
+La similitud se calcula solo para la película consultada, no para todas contra todas: la matriz completa de 45,466 × 45,466 ocuparía unos 16 GB de memoria.
 
-## 🚀 Instalación
+El notebook ya está guardado con sus resultados, así que se puede leer directo en GitHub.
+
+## Instalación y ejecución
+
+Se necesita Python 3.10 o más reciente.
 
 ```bash
-# Clonar el repositorio
-git clone <url-del-repo>
+git clone https://github.com/cdiaznomina-bot/sistema_recomendaciones.git
 cd sistema_recomendaciones
 
-# Instalar dependencias
+# Crear y activar el entorno virtual
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # Mac / Linux
+
+# Instalar las dependencias
 pip install -r requirements.txt
 
-# Descargar datos de NLTK (necesario para el módulo 03)
-python -c "import nltk; nltk.download('punkt_tab'); nltk.download('stopwords'); nltk.download('wordnet')"
+# Abrir el notebook
+jupyter lab
 ```
 
-## ▶️ Ejecución
-
-Cada módulo se ejecuta de forma independiente y genera salida en consola + gráficas en `output/`:
+Abre `recomendador_peliculas.ipynb` y ejecuta las celdas en orden. También se puede correr completo desde la terminal:
 
 ```bash
-# Módulo 1: Fundamentos y análisis exploratorio
-python 01_fundamentos.py
-
-# Módulo 2: Sistema basado en contenido
-python 02_content_based.py
-
-# Módulo 3: Técnicas de NLP
-python 03_nlp_tecnicas.py
+jupyter nbconvert --to notebook --execute --inplace recomendador_peliculas.ipynb
 ```
 
-## 📊 ¿Qué aprenderás?
+### Sobre `credits.csv` (opcional)
 
-### Módulo 1 — Fundamentos
-- Tipos de sistemas de recomendación (simple, content-based, colaborativo, híbrido)
-- Fórmula de Weighted Rating (promedio bayesiano de IMDB)
-- Análisis exploratorio con matplotlib
+El reparto y el director vienen en el archivo `credits.csv` de [The Movies Dataset](https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset) en Kaggle. **No está en este repositorio** porque pesa cerca de 190 MB y para descargarlo se necesita una cuenta de Kaggle.
 
-### Módulo 2 — Content-Based Filtering
-- **TF-IDF**: Cómo convertir texto en vectores numéricos ponderados
-- **Similitud Coseno**: Medir la similitud entre documentos
-- **Metadata Soup**: Combinar múltiples fuentes de texto para mejores recomendaciones
-- Comparación TF-IDF vs CountVectorizer
+- **Sin el archivo** (como está el repositorio), la sección C usa solo palabras clave y géneros.
+- **Con el archivo:** descárgalo de Kaggle, guárdalo como `data/credits.csv` y vuelve a correr el notebook. La sección C usará además los 3 actores principales y el director (que cuenta doble). El archivo está en `.gitignore` para que no se suba.
 
-### Módulo 3 — NLP
-- Pipeline de preprocesamiento: tokenización → stopwords → stemming → lematización
-- Bag of Words vs TF-IDF: diferencias teóricas y prácticas
-- Extracción de n-gramas y keywords por género
-- Nubes de palabras (wordclouds)
-- Similitud coseno vs distancia euclidiana
+## Ejemplos de recomendaciones
 
-## 🛠️ Tecnologías
+### A. Top 5 por media ponderada
 
-- **Python 3.10+**
-- **pandas** — Manipulación de datos
-- **scikit-learn** — Vectorización (TF-IDF, CountVectorizer) y métricas de similitud
-- **NLTK** — Tokenización, stemming, lematización, stopwords
-- **matplotlib** — Visualizaciones
-- **wordcloud** — Nubes de palabras
+`C` (promedio general) = 5.62 y `m` (mínimo de votos, percentil 90) = 160. Pasan el filtro 4,555 películas.
 
-## 📄 Licencia
+| # | Película | Año | Votos | Promedio | Media ponderada |
+|---|---|---|---|---|---|
+| 1 | The Shawshank Redemption | 1994 | 8,358 | 8.5 | 8.45 |
+| 2 | The Godfather | 1972 | 6,024 | 8.5 | 8.43 |
+| 3 | Dilwale Dulhania Le Jayenge | 1995 | 661 | 9.1 | 8.42 |
+| 4 | The Dark Knight | 2008 | 12,269 | 8.3 | 8.27 |
+| 5 | Fight Club | 1999 | 9,678 | 8.3 | 8.26 |
+
+### B y C. Recomendaciones para "The Dark Knight Rises"
+
+| # | B. Sinopsis (TF-IDF) | C. Metadatos (palabras clave y géneros) |
+|---|---|---|
+| 1 | The Dark Knight | The Dark Knight |
+| 2 | Batman Forever | Batman Begins |
+| 3 | Batman Returns | Hero at Large |
+| 4 | Batman: Under the Red Hood | Batman & Robin |
+| 5 | Batman | Faster |
+| 6 | Batman Unmasked: The Psychology of the Dark Knight | Kidnapping Mr. Heineken |
+| 7 | Batman Beyond: Return of the Joker | Police Story 2013 |
+| 8 | Batman: Year One | Boy Wonder |
+| 9 | Batman: The Dark Knight Returns, Part 1 | Special ID |
+| 10 | Batman: Mask of the Phantasm | Two Rabbits |
+
+### B. Recomendaciones para "The Godfather" (sinopsis)
+
+The Godfather: Part II, The Godfather Trilogy: 1972-1990, The Godfather: Part III, Blood Ties, Household Saints…
+
+## Conclusiones
+
+- La media ponderada evita que una película con 2 votos de 10 le gane a una con miles de votos.
+- La sinopsis encuentra bien las secuelas y los personajes (Batman), pero no sabe nada de género, director ni actores.
+- Los metadatos recomiendan por tema y género (para *The Godfather* salen películas de mafia italiana). Sin `credits.csv` hay muchos empates y se pierden algunas secuelas; con reparto y director mejora.
+- Los recomendadores por contenido encierran al usuario en una burbuja y tienen problemas con películas nuevas (arranque en frío). El siguiente paso sería agregar filtrado colaborativo.
+
+## Otros archivos del repositorio
+
+El repositorio original de la lección incluye además los notebooks `01_fundamentos.ipynb`, `02_content_based.ipynb` y `03_nlp_tecnicas.ipynb`, el módulo `utils.py` y la carpeta `output/` con sus gráficas. Se dejaron sin cambios.
+
+## Licencia
 
 MIT
