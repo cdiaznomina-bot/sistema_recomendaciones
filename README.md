@@ -42,12 +42,12 @@ Abre `recomendador_peliculas.ipynb` y ejecuta las celdas en orden. También se p
 jupyter nbconvert --to notebook --execute --inplace recomendador_peliculas.ipynb
 ```
 
-### Sobre `credits.csv` (opcional)
+### Sobre `credits.csv`
 
 El reparto y el director vienen en el archivo `credits.csv` de [The Movies Dataset](https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset) en Kaggle. **No está en este repositorio** porque pesa cerca de 190 MB y para descargarlo se necesita una cuenta de Kaggle.
 
-- **Sin el archivo** (como está el repositorio), la sección C usa solo palabras clave y géneros.
-- **Con el archivo:** descárgalo de Kaggle, guárdalo como `data/credits.csv` y vuelve a correr el notebook. La sección C usará además los 3 actores principales y el director (que cuenta doble). El archivo está en `.gitignore` para que no se suba.
+- **Con el archivo** (así se corrió el notebook que está aquí): descárgalo de Kaggle y guárdalo como `data/credits.csv`. La sección C usa director (que cuenta doble), 3 actores principales, géneros y 3 palabras clave. El archivo está en `.gitignore` para que no se suba.
+- **Sin el archivo**, el notebook también corre: la sección C usa solo palabras clave y géneros, y las recomendaciones salen distintas a las de abajo.
 
 ## Ejemplos de recomendaciones
 
@@ -65,28 +65,29 @@ El reparto y el director vienen en el archivo `credits.csv` de [The Movies Datas
 
 ### B y C. Recomendaciones para "The Dark Knight Rises"
 
-| # | B. Sinopsis (TF-IDF) | C. Metadatos (palabras clave y géneros) |
+| # | B. Sinopsis (TF-IDF) | C. Metadatos (director, reparto, géneros y palabras clave) |
 |---|---|---|
 | 1 | The Dark Knight | The Dark Knight |
 | 2 | Batman Forever | Batman Begins |
-| 3 | Batman Returns | Hero at Large |
-| 4 | Batman: Under the Red Hood | Batman & Robin |
-| 5 | Batman | Faster |
-| 6 | Batman Unmasked: The Psychology of the Dark Knight | Kidnapping Mr. Heineken |
-| 7 | Batman Beyond: Return of the Joker | Police Story 2013 |
-| 8 | Batman: Year One | Boy Wonder |
-| 9 | Batman: The Dark Knight Returns, Part 1 | Special ID |
-| 10 | Batman: Mask of the Phantasm | Two Rabbits |
+| 3 | Batman Returns | The Prestige |
+| 4 | Batman: Under the Red Hood | Following |
+| 5 | Batman | Dunkirk |
+| 6 | Batman Unmasked: The Psychology of the Dark Knight | Interstellar |
+| 7 | Batman Beyond: Return of the Joker | Insomnia |
+| 8 | Batman: Year One | Inception |
+| 9 | Batman: The Dark Knight Returns, Part 1 | Doodlebug |
+| 10 | Batman: Mask of the Phantasm | Shiner |
 
-### B. Recomendaciones para "The Godfather" (sinopsis)
+### B y C. Recomendaciones para "The Godfather"
 
-The Godfather: Part II, The Godfather Trilogy: 1972-1990, The Godfather: Part III, Blood Ties, Household Saints…
+- **B. Sinopsis:** The Godfather: Part II, The Godfather Trilogy: 1972-1990, The Godfather: Part III, Blood Ties, Household Saints…
+- **C. Metadatos:** The Godfather: Part III, The Rain People, The Godfather: Part II, Tucker: The Man and His Dream, Apocalypse Now…
 
 ## Conclusiones
 
 - La media ponderada evita que una película con 2 votos de 10 le gane a una con miles de votos.
 - La sinopsis encuentra bien las secuelas y los personajes (Batman), pero no sabe nada de género, director ni actores.
-- Los metadatos recomiendan por tema y género (para *The Godfather* salen películas de mafia italiana). Sin `credits.csv` hay muchos empates y se pierden algunas secuelas; con reparto y director mejora.
+- Los metadatos recomiendan por quién hizo la película: para *The Dark Knight Rises* sale la trilogía completa y el resto del cine de Christopher Nolan; para *The Godfather*, sus secuelas y otras películas de Coppola. A cambio, el director pesa tanto que se pierden películas parecidas de otros directores.
 - Los recomendadores por contenido encierran al usuario en una burbuja y tienen problemas con películas nuevas (arranque en frío). El siguiente paso sería agregar filtrado colaborativo.
 
 ## Otros archivos del repositorio
